@@ -12,47 +12,53 @@
 
 body {
   margin: 0;
+  padding: 18px;
+  min-height: 100vh;
   background: #050505;
   color: #00ff55;
   font-family: Arial, sans-serif;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 15px;
 }
 
 .container {
   width: 100%;
-  max-width: 430px;
+  max-width: 460px;
+  margin: 35px auto;
+  padding: 22px;
   background: #101010;
   border: 1px solid #00ff55;
   border-radius: 16px;
-  padding: 22px;
-  box-shadow: 0 0 20px #00ff5530;
+  box-shadow: 0 0 22px #00ff5525;
 }
 
 h1 {
   text-align: center;
-  font-size: 27px;
+  margin-bottom: 5px;
 }
 
 .subtitle {
   text-align: center;
-  color: #999;
+  color: #aaa;
   margin-bottom: 25px;
+}
+
+.status {
+  text-align: center;
+  color: #00ff55;
+  font-size: 13px;
+  margin-bottom: 18px;
 }
 
 textarea {
   width: 100%;
-  height: 120px;
+  height: 130px;
+  padding: 13px;
   background: #080808;
   border: 1px solid #00ff55;
   border-radius: 10px;
   color: white;
-  padding: 12px;
-  resize: vertical;
   font-size: 15px;
+  outline: none;
+  resize: vertical;
 }
 
 button {
@@ -62,14 +68,19 @@ button {
   border: none;
   border-radius: 9px;
   background: #00cc44;
-  color: black;
+  color: #000;
   font-size: 16px;
   font-weight: bold;
+  cursor: pointer;
 }
 
-#resultado {
+button:disabled {
+  opacity: .5;
+}
+
+.result {
   margin-top: 18px;
-  min-height: 100px;
+  min-height: 130px;
   padding: 14px;
   background: #080808;
   border: 1px solid #333;
@@ -77,13 +88,14 @@ button {
   color: white;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  line-height: 1.5;
 }
 
 .footer {
   text-align: center;
-  color: #555;
+  color: #666;
   font-size: 12px;
-  margin-top: 20px;
+  margin-top: 22px;
 }
 </style>
 </head>
@@ -95,19 +107,31 @@ button {
 <h1>xX_Xx Hub AI v3</h1>
 
 <div class="subtitle">
-Assistente de criação de scripts Roblox
+Inteligência artificial para criação de scripts
+</div>
+
+<div class="status">
+● ASSISTENTE ONLINE
 </div>
 
 <textarea id="pedido"
-placeholder="Peça seu script aqui..."></textarea>
+placeholder="Descreva o script que você deseja criar..."></textarea>
 
-<button onclick="gerar()">GERAR SCRIPT</button>
+<button id="gerar" onclick="gerarScript()">
+GERAR SCRIPT
+</button>
 
-<div id="resultado">
-Seu resultado aparecerá aqui...
+<div class="result" id="resultado">
+Seu script aparecerá aqui...
 </div>
 
-<button onclick="copiar()">COPIAR SCRIPT</button>
+<button onclick="copiarScript()">
+COPIAR SCRIPT
+</button>
+
+<button onclick="limpar()">
+LIMPAR
+</button>
 
 <div class="footer">
 xX_Xx Hub AI v3
@@ -116,16 +140,19 @@ xX_Xx Hub AI v3
 </div>
 
 <script>
-async function gerar() {
+async function gerarScript() {
   const pedido = document.getElementById("pedido").value.trim();
   const resultado = document.getElementById("resultado");
+  const botao = document.getElementById("gerar");
 
   if (!pedido) {
-    resultado.textContent = "Digite seu pedido!";
+    resultado.textContent = "Digite um pedido primeiro!";
     return;
   }
 
-  resultado.textContent = "Gerando resposta...";
+  botao.disabled = true;
+  botao.textContent = "GERANDO...";
+  resultado.textContent = "A IA está preparando sua resposta...";
 
   try {
     const resposta = await fetch("/gerar", {
@@ -139,22 +166,35 @@ async function gerar() {
     const dados = await resposta.json();
 
     if (!resposta.ok) {
-      throw new Error(dados.erro || "Erro na geração");
+      throw new Error(dados.erro || "Erro no servidor.");
     }
 
-    resultado.textContent = dados.resultado;
+    resultado.textContent = dados.resultado || "A IA não retornou texto.";
 
   } catch (erro) {
-    resultado.textContent = "Erro: " + erro.message;
+    resultado.textContent =
+      "Não foi possível gerar.\n\n" + erro.message;
+  }
+
+  botao.disabled = false;
+  botao.textContent = "GERAR SCRIPT";
+}
+
+async function copiarScript() {
+  const texto = document.getElementById("resultado").textContent;
+
+  try {
+    await navigator.clipboard.writeText(texto);
+    alert("Copiado com sucesso!");
+  } catch {
+    alert("Não foi possível copiar.");
   }
 }
 
-function copiar() {
-  const texto = document.getElementById("resultado").textContent;
-
-  navigator.clipboard.writeText(texto)
-    .then(() => alert("Copiado com sucesso!"))
-    .catch(() => alert("Não foi possível copiar."));
+function limpar() {
+  document.getElementById("pedido").value = "";
+  document.getElementById("resultado").textContent =
+    "Seu script aparecerá aqui...";
 }
 </script>
 
